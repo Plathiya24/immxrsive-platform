@@ -1,4 +1,5 @@
 import { paletteKeys, paletteShortcut } from "../components/palette-shortcut";
+import { navigationSection, siteNavigation } from "../data/navigation";
 
 const header = document.querySelector<HTMLElement>(".site-header");
 const demoTools = document.querySelector<HTMLElement>(".scenario-tools");
@@ -14,14 +15,30 @@ if (header || demoTools) {
   search.querySelector("kbd")!.textContent = paletteKeys();
 
   if (header) {
-    const mapLink = document.createElement("a");
-    mapLink.href = "/ecosystem";
-    mapLink.textContent = "Ecosystem";
     const nav = header.querySelector("nav");
-    nav?.insertBefore(mapLink, nav.querySelector(".nav-staff"));
+    if (nav) {
+      const section = navigationSection(window.location.pathname);
+      const links = siteNavigation.map(item => {
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.className = item.className;
+        const full = document.createElement("span");
+        full.className = "nav-full";
+        full.textContent = item.label;
+        const short = document.createElement("span");
+        short.className = "nav-short";
+        short.textContent = item.shortLabel;
+        link.append(full, short);
+        if (item.href === section) {
+          link.setAttribute("aria-current", window.location.pathname === section ? "page" : "location");
+        }
+        return link;
+      });
+      nav.replaceChildren(...links);
+    }
     header.classList.add("has-ecosystem-search");
   }
-  (header ?? demoTools)?.append(search);
+  (header?.querySelector(".site-header-inner") ?? header ?? demoTools)?.append(search);
 
   let opening = false;
   async function open() {

@@ -2,7 +2,7 @@ const main = document.querySelector('main');
 const publicRoute = location.pathname.replace(/\/$/, '') || '/';
 const currentSection = publicRoute.startsWith('/students/') ? '/talent'
  : publicRoute.startsWith('/projects/') ? '/projects' : publicRoute;
-document.querySelector('.site-header a[href="' + (['/', '/talent', '/projects'].includes(currentSection) ? currentSection : '#') + '"]')
+document.querySelector('.site-header nav a[href="' + (['/', '/talent', '/projects'].includes(currentSection) ? currentSection : '#') + '"]')
  ?.setAttribute('aria-current', currentSection === publicRoute ? 'page' : 'location');
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tags = vs => vs.map(v => '<span class="tag">' + esc(v) + '</span>').join('');
@@ -103,13 +103,12 @@ async function moreExhibits(featured, listing) {
   }, { once: true });
   return;
  }
- const seen = new Set([featured.title.trim().toLowerCase()]);
- const exhibits = projects.filter(project => {
-  const title = project.title.trim().toLowerCase();
-  if (!project.evidence || !title || project.id === featured.id || seen.has(title)) return false;
-  seen.add(title);
-  return true;
- }).slice(0, 3);
+ // Editorial selection. Published QA exercises remain discoverable in the full directory.
+ const featuredProjectIds = ['R3-900f498a-10c0-42b4-b1c5-35cd5e4a3fe0'];
+ const exhibits = featuredProjectIds.flatMap(id => {
+  const project = projects.find(item => item.id === id && item.id !== featured.id && item.evidence);
+  return project ? [project] : [];
+ });
  listing.innerHTML = exhibits.length
   ? '<section class="exhibition-more"><h2>More student projects</h2>' +
     '<div class="exhibition-grid">' + exhibits.map(project => exhibitionCard(project)).join('') + '</div>' +

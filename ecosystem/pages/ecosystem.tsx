@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { CommandPalette, type PaletteScope } from "../components/CommandPalette";
 import { EcosystemConnectionMap } from "../components/EcosystemConnectionMap";
 import { EcosystemStatusBadge } from "../components/EcosystemStatusBadge";
+import { siteNavigation } from "../data/navigation";
 import { paletteKeys, paletteShortcut } from "../components/palette-shortcut";
 import { ecosystemEntities, ecosystemRecordHref, entityById } from "../data/ecosystem";
 import { pillars, statuses, type EcosystemEntity, type EcosystemPillar } from "../types/ecosystem";
@@ -102,15 +103,16 @@ export default function EcosystemPage({ briefId }: { briefId?: string }) {
       </Head>
       <a className="map-skip" href="#map-content">Skip to content</a>
       <header className="map-header">
-        <div className="map-wrap flex flex-wrap items-center gap-x-6 gap-y-1">
+        <div className="site-header-inner">
           <a href="/" className="map-brand" aria-label="ImmXrsive home">Imm<span>X</span>rsive</a>
           <nav aria-label="Main navigation" className="map-nav flex flex-wrap items-center gap-1">
-            <a href="/projects">Projects</a>
-            <a href="/talent">Talent</a>
-            <a href="/partners">Industry partners</a>
-            <a href="/ecosystem" aria-current="page">Ecosystem</a>
-            <a href="/staff">Staff</a>
-            <a href="/studio">Student studio</a>
+            {siteNavigation.map(item => (
+              <a key={item.href} href={item.href} className={item.className}
+                aria-current={item.href === "/ecosystem" ? (brief ? "location" : "page") : undefined}>
+                <span className="nav-full">{item.label}</span>
+                <span className="nav-short">{item.shortLabel}</span>
+              </a>
+            ))}
           </nav>
           <button ref={search} type="button" className="ecosystem-palette-trigger" aria-label="Search ecosystem" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={() => openPalette()}>
             <span className="ecosystem-search-icon" aria-hidden="true" />
